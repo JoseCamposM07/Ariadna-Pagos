@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Comprobante y Factura | Ariadna Labs</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Ariadna Labs — Comprobante Electrónico</h1>
+      <nav>
+        <a href="checkout.html">Nueva Compra</a>
+        <a href="verificar.html">Verificar Factura</a>
+      </nav>
+    </header>
+
+    <span class="badge-demo">DOCUMENTO DE PRUEBA SIN VALIDEZ FISCAL</span>
+
+    <div id="contenido"></div>
+
+    <div class="btn-group">
+      <button class="btn-primary" id="dlXml">Descargar factura.xml</button>
+      <button class="btn-primary" id="dlSig">Descargar factura.sig</button>
+      <a class="btn btn-neutral" href="publica.pem" download="publica.pem">Descargar publica.pem</a>
+      <a class="btn btn-neutral" href="certificado.crt" download="certificado.crt">Descargar certificado.crt</a>
+      <a class="btn btn-success" href="verificar.html">Ir al Verificador de Firmas →</a>
+    </div>
+  </div>
+
+  <script>
+    const raw = sessionStorage.getItem("ultimaFactura");
+    if (!raw) {
+      window.location.href = "checkout.html";
+    }
+    const f = JSON.parse(raw);
+
+    document.getElementById("contenido").innerHTML = `
+      <table>
+        <tr><th>Número de factura</th><td>${f.folio}</td></tr>
+        <tr><th>Fecha de emisión</th><td>${f.fecha}</td></tr>
+        <tr><th>Emisor</th><td>${f.emisor}</td></tr>
+        <tr><th>Cliente</th><td>${f.cliente} (${f.correo})</td></tr>
+        <tr><th>Referencia SPEI</th><td>${f.referencia} — <strong>PAGADO</strong></td></tr>
+        <tr><th>Producto</th><td>${f.producto}</td></tr>
+        <tr><th>Cantidad</th><td>${f.cantidad}</td></tr>
+        <tr><th>Precio unitario</th><td>$${f.precioUnitario} MXN</td></tr>
+        <tr><th>Precio total</th><td><strong>$${f.precioTotal} MXN</strong></td></tr>
+      </table>
+
+      <div class="sello-box">
+        <strong>Huella Digital de Integridad (SHA-256 del XML):</strong><br>
+        ${f.sha256}<br><br>
+        <strong>Sello Digital del Emisor (Firma RSA-SHA256 en Base64):</strong><br>
+        ${f.signatureBase64}
+      </div>
+    `;
+
+    // Descargar factura.xml
+    document.getElementById("dlXml").addEventListener("click", () => {
+      const blob = new Blob([f.xmlContent], { type: "application/xml" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${f.folio}.xml`;
+      a.click();
+    });
+
+    // Descargar factura.sig (decodificando Base64 a bytes binarios reales como OpenSSL)
+    document.getElementById("dlSig").addEventListener("click", () => {
+      const binary = atob(f.signatureBase64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+
+      const blob = new Blob([bytes], { type: "application/octet-stream" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${f.folio}.sig`;
+      a.click();
+    });
+  </script>
+</body>
+</html>

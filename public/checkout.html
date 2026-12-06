@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Pago por Transferencia | Ariadna Labs</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Ariadna Labs — Checkout</h1>
+      <nav><a href="verificar.html">Verificar Factura</a></nav>
+    </header>
+
+    <span class="badge-demo">ENTORNO DE PRUEBAS — TRANSFERENCIA ELECTRÓNICA SIMULADA</span>
+
+    <form id="formPago">
+      <div class="form-group">
+        <label for="cliente">Nombre o Razón Social del Cliente</label>
+        <input type="text" id="cliente" required placeholder="Ej. Escuela de Manejo del Centro S.A.">
+      </div>
+      <div class="form-group">
+        <label for="correo">Correo electrónico para envío de factura</label>
+        <input type="email" id="correo" required placeholder="contacto@cliente.com">
+      </div>
+      <div class="form-group">
+        <label for="cantidad">Cantidad de licencias — Producto: Neza ($299.00 MXN c/u)</label>
+        <input type="number" id="cantidad" value="1" min="1" max="500" required>
+      </div>
+    </form>
+
+    <div class="spei-box">
+      <strong>Datos bancarios para transferencia SPEI:</strong>
+      <p><strong>Beneficiario:</strong> Ariadna Labs S.A. de C.V.</p>
+      <p><strong>Banco destino:</strong> STP (Sistema de Transferencias y Pagos)</p>
+      <p><strong>CLABE Interbancaria (Prueba):</strong> 646180110400000019</p>
+      <p><strong>Referencia numérica:</strong> <span id="refSpei"></span></p>
+      <p><strong>Monto total a transferir:</strong> $<span id="montoTotal">299.00</span> MXN</p>
+    </div>
+
+    <p style="font-size: 0.88rem; color: #4b5563;">Simulación de respuesta bancaria (Punto D.6):</p>
+    <div class="btn-group">
+      <button type="button" class="btn-success" id="btnAprobar">Simular Pago Acreditado</button>
+      <button type="button" class="btn-danger" id="btnRechazar">Simular Pago Rechazado</button>
+      <button type="button" class="btn-neutral" id="btnCancelar">Cancelar Operación</button>
+    </div>
+
+    <div id="alerta" class="alert"></div>
+  </div>
+
+  <script>
+    const PRECIO = 299.00;
+    const referencia = "REF-" + Math.floor(100000 + Math.random() * 900000);
+    document.getElementById("refSpei").textContent = referencia;
+
+    const inputCant = document.getElementById("cantidad");
+    const spanTotal = document.getElementById("montoTotal");
+    const alerta = document.getElementById("alerta");
+
+    inputCant.addEventListener("input", () => {
+      const cant = Math.max(1, parseInt(inputCant.value) || 1);
+      spanTotal.textContent = (cant * PRECIO).toFixed(2);
+    });
+
+    function mostrarAlerta(tipo, texto) {
+      alerta.className = "alert " + tipo;
+      alerta.textContent = texto;
+      alerta.style.display = "block";
+    }
+
+    document.getElementById("btnAprobar").addEventListener("click", async () => {
+      const form = document.getElementById("formPago");
+      if (!form.reportValidity()) return;
+
+      const btn = document.getElementById("btnAprobar");
+      btn.disabled = true;
+      btn.textContent = "Generando factura y firma...";
+
+      try {
+        const res = await fetch("/api/emitir", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            cliente: document.getElementById("cliente").value,
+            correo: document.getElementById("correo").value,
+            cantidad: parseInt(inputCant.value),
+            referencia: referencia
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Error al emitir factura");
+
+        sessionStorage.setItem("ultimaFactura", JSON.stringify(data));
+        window.location.href = "comprobante.html";
+      } catch (err) {
+        mostrarAlerta("alert-error", "Error del servicio de facturación: " + err.message);
+        btn.disabled = false;
+        btn.textContent = "Simular Pago Acreditado";
+      }
+    });
+
+    document.getElementById("btnRechazar").addEventListener("click", () => {
+      mostrarAlerta("alert-error", "Operación rechazada: La transferencia SPEI no pudo ser conciliada o la referencia es inválida. Intente nuevamente.");
+    });
+
+    document.getElementById("btnCancelar").addEventListener("click", () => {
+      sessionStorage.removeItem("ultimaFactura");
+      mostrarAlerta("alert-warn", "Operación cancelada por el usuario. No se realizó ningún cargo ni se emitió factura.");
+    });
+  </script>
+</body>
+</html>

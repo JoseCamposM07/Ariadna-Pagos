@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Verificador de Documentos | Ariadna Labs</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Ariadna Labs — Verificador de Firmas</h1>
+      <nav><a href="checkout.html">← Volver a Checkout</a></nav>
+    </header>
+
+    <p style="font-size: 0.93rem;">
+      Sube la factura electrónica (<code>.xml</code>) y su archivo de firma digital (<code>.sig</code>) para validar su autenticidad e integridad contra la clave pública oficial de <strong>Ariadna Labs</strong>.
+    </p>
+
+    <div class="form-group">
+      <label for="fileXml">1. Selecciona el archivo factura (.xml)</label>
+      <input type="file" id="fileXml" accept=".xml">
+    </div>
+
+    <div class="form-group">
+      <label for="fileSig">2. Selecciona el archivo de firma digital (.sig)</label>
+      <input type="file" id="fileSig" accept=".sig">
+    </div>
+
+    <button class="btn-primary" id="btnVerificar">Verificar Autenticidad e Integridad</button>
+
+    <div id="resultado" class="alert"></div>
+    <div id="hashBox" class="sello-box" style="display:none;"></div>
+  </div>
+
+  <script>
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result.split(",")[1]);
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    document.getElementById("btnVerificar").addEventListener("click", async () => {
+      const xmlFile = document.getElementById("fileXml").files[0];
+      const sigFile = document.getElementById("fileSig").files[0];
+      const resDiv = document.getElementById("resultado");
+      const hashBox = document.getElementById("hashBox");
+
+      if (!xmlFile || !sigFile) {
+        resDiv.className = "alert alert-warn";
+        resDiv.textContent = "Por favor selecciona ambos archivos (.xml y .sig) antes de verificar.";
+        resDiv.style.display = "block";
+        return;
+      }
+
+      const xmlBase64 = await fileToBase64(xmlFile);
+      const sigBase64 = await fileToBase64(sigFile);
+
+      const response = await fetch("/api/verificar", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ xmlBase64, sigBase64 })
+      });
+      const data = await response.json();
+
+      resDiv.className = "alert " + (data.valida ? "alert-ok" : "alert-error");
+      resDiv.textContent = data.mensaje;
+      resDiv.style.display = "block";
+
+      if (data.sha256) {
+        hashBox.style.display = "block";
+        hashBox.innerHTML = `<strong>Hash SHA-256 calculado del archivo subido:</strong><br>${data.sha256}`;
+      }
+    });
+  </script>
+</body>
+</html>

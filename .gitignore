@@ -1,0 +1,8 @@
+# Claves privadas y archivos temporales de OpenSSL
+certs/
+*.key
+*.csr
+.env
+.env.local
+.vercel
+__pycache__/
