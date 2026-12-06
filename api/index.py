@@ -60,11 +60,24 @@ class handler(BaseHTTPRequestHandler):
             xml_bytes = xml_content.encode("utf-8")
             sha256_hex = hashlib.sha256(xml_bytes).hexdigest()
 
-            private_pem = os.environ.get("PRIVATE_KEY_PEM", "")
+            private_pem = os.environ.get("PRIVATE_KEY_PEM", "").strip()
             if not private_pem:
                 raise ValueError("Falta configurar la variable de entorno PRIVATE_KEY_PEM")
 
-            key_bytes = base64.b64decode(private_pem)
+            # Si no empieza con -----BEGIN, asumimos que viene codificada en Base64
+            if not private_pem.startswith("-----BEGIN"):
+                key_bytes = base64.b64decode(private_pem)
+            else:
+                key_bytes = private_pem.replace("\\n", "\n").encode("utf-8")
+
+            try:
+                private_key = serialization.load_pem_private_key(
+                    key_bytes,
+                    password=None
+                )
+            except Exception as key_err:
+                primer_linea = key_bytes.decode("utf-8", errors="ignore").splitlines()[:1]
+                raise ValueError(f"Error cargando llave (bytes={len(key_bytes)}, inicio={primer_linea}): {key_err}")
 
             private_key = serialization.load_pem_private_key(
                 key_bytes,
