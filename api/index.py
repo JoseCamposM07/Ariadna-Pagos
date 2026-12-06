@@ -37,25 +37,23 @@ class handler(BaseHTTPRequestHandler):
             folio = f"FAC-{datetime.now().strftime('%Y%m%d')}-{random.randint(100, 999)}"
             fecha_emision = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
-            xml_content = f"""
-            <?xml version="1.0" encoding="UTF-8"?>
-            <Factura>
-                <Aviso>DOCUMENTO DE PRUEBA SIN VALIDEZ FISCAL</Aviso>
-                <NumeroFactura>{folio}</NumeroFactura>
-                <FechaEmision>{fecha_emision}</FechaEmision>
-                <ReferenciaPago>{referencia}</ReferenciaPago>
-                <Emisor>Ariadna Labs</Emisor>
-                <Cliente>{cliente}</Cliente>
-                <CorreoCliente>{correo}</CorreoCliente>
-                <Producto>Neza</Producto>
-                <Cantidad>{cantidad}</Cantidad>
-                <PrecioUnitario>{PRECIO_UNITARIO_NEZA:.2f}</PrecioUnitario>
-                <PrecioTotal>{total:.2f}</PrecioTotal>
-                <Moneda>MXN</Moneda>
-                <FormaPago>Transferencia electronica (SPEI simulado)</FormaPago>
-                <EstadoPago>Pagado</EstadoPago>
-            </Factura>
-            """
+            xml_content = f"""<?xml version="1.0" encoding="UTF-8"?>
+<Factura>
+    <Aviso>DOCUMENTO DE PRUEBA SIN VALIDEZ FISCAL</Aviso>
+    <NumeroFactura>{folio}</NumeroFactura>
+    <FechaEmision>{fecha_emision}</FechaEmision>
+    <ReferenciaPago>{referencia}</ReferenciaPago>
+    <Emisor>Ariadna Labs</Emisor>
+    <Cliente>{cliente}</Cliente>
+    <CorreoCliente>{correo}</CorreoCliente>
+    <Producto>Neza</Producto>
+    <Cantidad>{cantidad}</Cantidad>
+    <PrecioUnitario>{PRECIO_UNITARIO_NEZA:.2f}</PrecioUnitario>
+    <PrecioTotal>{total:.2f}</PrecioTotal>
+    <Moneda>MXN</Moneda>
+    <FormaPago>Transferencia electronica (SPEI simulado)</FormaPago>
+    <EstadoPago>Pagado</EstadoPago>
+</Factura>"""
 
             xml_bytes = xml_content.encode("utf-8")
             sha256_hex = hashlib.sha256(xml_bytes).hexdigest()
@@ -124,7 +122,7 @@ class handler(BaseHTTPRequestHandler):
             sig_bytes = base64.b64decode(sig_b64)
             sha256_calculado = hashlib.sha256(xml_bytes).hexdigest()
 
-            ruta_pub = os.path.join(os.path.dirname(__file__), "..", "public", "publica.pem")
+            ruta_pub = os.path.join(os.path.dirname(__file__), "publica.pem")
             with open(ruta_pub, "rb") as f:
                 public_key = serialization.load_pem_public_key(f.read())
 
