@@ -38,6 +38,7 @@ class handler(BaseHTTPRequestHandler):
             fecha_emision = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
             xml_content = f"""<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/css" href="https://ariadna-pagos-certif-3yc8n8ih1-jose-campos-m07.vercel.app/factura.css"?>
 <Factura>
     <Aviso>DOCUMENTO DE PRUEBA SIN VALIDEZ FISCAL</Aviso>
     <NumeroFactura>{folio}</NumeroFactura>

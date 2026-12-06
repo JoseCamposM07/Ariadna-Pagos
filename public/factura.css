@@ -1,0 +1,47 @@
+Factura {
+  display: block;
+  max-width: 680px;
+  margin: 2rem auto;
+  padding: 2rem;
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+  color: #1e293b;
+}
+
+Aviso {
+  display: block;
+  background: #fef3c7;
+  color: #92400e;
+  font-weight: 700;
+  text-align: center;
+  padding: 0.6rem;
+  border-radius: 6px;
+  margin-bottom: 1.5rem;
+  font-size: 0.85rem;
+}
+
+NumeroFactura, FechaEmision, ReferenciaPago, Emisor, Cliente, CorreoCliente,
+Producto, Cantidad, PrecioUnitario, PrecioTotal, Moneda, FormaPago, EstadoPago {
+  display: block;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid #f1f5f9;
+  font-size: 0.95rem;
+}
+
+NumeroFactura::before { content: "Folio de factura: "; font-weight: 700; color: #1e3a8a; }
+FechaEmision::before { content: "Fecha de emisión: "; font-weight: 700; }
+ReferenciaPago::before { content: "Referencia SPEI: "; font-weight: 700; }
+Emisor::before { content: "Emisor: "; font-weight: 700; }
+Cliente::before { content: "Cliente: "; font-weight: 700; }
+CorreoCliente::before { content: "Correo: "; font-weight: 700; }
+Producto::before { content: "Producto: "; font-weight: 700; }
+Cantidad::before { content: "Cantidad: "; font-weight: 700; }
+PrecioUnitario::before { content: "Precio unitario: $"; font-weight: 700; }
+PrecioTotal::before { content: "Total pagado: $"; font-weight: 700; color: #15803d; }
+PrecioTotal { font-size: 1.1rem; font-weight: 700; color: #15803d; }
+Moneda::before { content: "Moneda: "; font-weight: 700; }
+FormaPago::before { content: "Forma de pago: "; font-weight: 700; }
+EstadoPago::before { content: "Estado: "; font-weight: 700; }
