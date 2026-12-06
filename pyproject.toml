@@ -1,0 +1,10 @@
+[project]
+name = "ariadna-pagos"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "cryptography==44.0.0",
+]
+
+[tool.vercel]
+entrypoint = "api.index:handler"
